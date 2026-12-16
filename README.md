@@ -2,7 +2,7 @@
 
 **Author:** Dave Goel ([ORCID 0009-0008-7568-1943](https://orcid.org/0009-0008-7568-1943))  
 **Release:** `v1.10` (December 16, 2026)  
-**Preprint (Zenodo Concept DOI):** [10.5281/zenodo.25306094](https://doi.org/10.5281/zenodo.25306094) (`v1.10`: [10.5281/zenodo.25306095](https://doi.org/10.5281/zenodo.25306095))
+**Preprint:** [Hexagon `2612.03057`](https://hexagonmath.org/2612.03057) · [Zenodo Concept DOI `10.5281/zenodo.25306094`](https://doi.org/10.5281/zenodo.25306094) (`v1.10`: [10.5281/zenodo.25306095](https://doi.org/10.5281/zenodo.25306095))
 
 This repository contains the frozen manuscript (`v1.10`), public LaTeX source, figures, and Lean 4 formalization companion (`lean/` and `comparator/`) for *The Geometric Bombieri–Lang Conjecture Proved for Very General Complete Intersections of Large Degree*.
 
