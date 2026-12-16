@@ -1,0 +1,34 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "BombieriLang",
+  "definition_names": [],
+  "theorem_names": [
+    "BombieriLang.sec1_hypersurface_range",
+    "BombieriLang.sec1_monomial_count",
+    "BombieriLang.sec2_dimension",
+    "BombieriLang.sec2_twist_coefficient",
+    "BombieriLang.sec2_1_tangency",
+    "BombieriLang.sec2_1_evaluation_kernel",
+    "BombieriLang.sec3_1_exponent",
+    "BombieriLang.sec3_no_rational_curves",
+    "BombieriLang.sec4_height_operations",
+    "BombieriLang.sec4_scaling",
+    "BombieriLang.sec4_strict_range",
+    "BombieriLang.sec5_plucker",
+    "BombieriLang.sec5_point_in_basis",
+    "BombieriLang.sec5_restrict_eval",
+    "BombieriLang.sec5_gauss_product",
+    "BombieriLang.sec5_root_height",
+    "BombieriLang.sec5_restrict_height",
+    "BombieriLang.sec5_line_point_height",
+    "BombieriLang.sec5_proportional_list",
+    "BombieriLang.sec5_boundary_point",
+    "BombieriLang.sec5_height_chain"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "enable_nanoda": true
+}

@@ -1,0 +1,640 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,booktabs,graphicx,microtype,placeins}
+\usepackage[margin=1in]{geometry}
+\usepackage[colorlinks=true,urlcolor=blue,linkcolor=black,citecolor=black,hypertexnames=false]{hyperref}
+
+\hypersetup{
+  pdftitle={The Geometric Bombieri--Lang Conjecture Proved for Very General Complete Intersections of Large Degree},
+  pdfauthor={Dave Goel}
+}
+
+\renewcommand{\topfraction}{0.88}
+\renewcommand{\bottomfraction}{0.85}
+\renewcommand{\textfraction}{0.10}
+\renewcommand{\floatpagefraction}{0.72}
+
+\makeatletter
+\let\orig@setabstracta\@setabstracta
+\renewcommand{\@setabstracta}{%
+  \begin{center}
+  \vspace{0.25\baselineskip}
+  \footnotesize First version: December 16, 2026. This version: December 16, 2026.
+  \end{center}
+  \vspace{0.2\baselineskip}
+  \orig@setabstracta
+}
+\makeatother
+
+\newtheorem{maintheorem}{Theorem}
+\renewcommand{\themaintheorem}{\Alph{maintheorem}}
+\newtheorem*{unnumcor}{Corollary}
+\newtheorem*{unnumconj}{Conjecture (Xie--Yuan)}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{openquestion}[theorem]{Open Question}
+\newtheorem*{unnumex}{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\renewcommand{\theequation}{\arabic{equation}}
+
+\title[Geometric Bombieri--Lang for Complete Intersections]{The Geometric Bombieri--Lang Conjecture Proved for Very General Complete Intersections of Large Degree}
+\author{Dave Goel}
+\subjclass[2020]{Primary 14G05; Secondary 11G35, 14J70, 14M10}
+\keywords{Geometric Bombieri--Lang conjecture, complete intersections, height inequalities, function fields, universal incidence variety}
+
+\begin{document}
+
+\begin{abstract}
+Over a function field of characteristic zero, the geometric Bombieri--Lang conjecture is open for moving hypersurfaces of dimension at least two. We prove the strong geometric Bombieri--Lang conjecture for smooth complete intersections of dimension $n$ in projective $N$-space whose degrees sum to at least $N+n+1$ and whose coefficients are very general over the algebraic numbers, including all very general moving hypersurfaces of degree at least $2N$. Over any finitely generated extension of an algebraically closed field of characteristic zero, every rational point on the variety, on any closed subvariety, or on any finite cover comes from constant models normalizing finitely many birationally constant subvarieties. Losing $c$ independent parameters over the algebraic numbers is allowed if the degree sum increases by $c$. Over a curve, we prove an explicit height bound for every rational point with no exceptional locus, including at the boundary degree. Elementary steps of the proofs are verified in Lean~4.\footnotemark[1]
+\end{abstract}
+
+\maketitle
+\footnotetext[1]{Theorems~A and~B themselves are not formalized. Selected algebraic steps of their proofs in Sections~1\mbox{--}5 are verified in Lean~4, with no assumption beyond their stated hypotheses: the boundary height argument once the list of sections is given (the bound for the binary form, Gauss's lemma, the root bound and the height of a point on a line through it), the evaluation kernel of Lemma~2.1, and the degree and genus counts. Checked with \texttt{lake comparator} using \texttt{nanoda}~0.4.32. Lean source: \url{https://github.com/david44hello/paper_geometric-bombieri-lang-complete-intersections/tree/v1.10/lean}}\setcounter{footnote}{1}
+
+\section{Introduction}
+
+The Bombieri--Lang conjecture extends Mordell's conjecture to higher-dimensional varieties of general type. Formulated by Lang~\cite{Lang1974,Lang1986} and for surfaces by Bombieri, it stands as a central open problem in Diophantine geometry~\cite{HS2000,Poonen2017,Vojta1987}. Over a function field $K/k$ of characteristic zero, constant subvarieties can supply infinitely many $K$-rational points. The geometric Bombieri--Lang conjecture predicts that all $K$-rational points outside the algebraic special locus arise from finitely many birationally constant subvarieties and their constant models~\cite{XY}.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=0.98\textwidth]{figures/fig1_hypersurface_results.pdf}
+\caption{Previously known results versus this paper for moving hypersurfaces $X \subset \mathbb{P}^N_K$, very general over $\overline{\mathbb{Q}}$, over a function field $K/k$ of characteristic zero ($k$ algebraically closed). Top panel~(a): prior work settled all moving curves ($N=2$, $d \ge 4$, by Manin~\cite{Manin1963} and Grauert~\cite{Grauert1965}), while constant hyperbolic varieties were covered by Noguchi (cited in~\cite[p.~4]{XY}); moving hypersurfaces remained open for every $N \ge 3$~\cite[\S8]{X}. Bottom panel~(b): this paper proves the strong geometric Bombieri--Lang conjecture (Theorem~A) and an explicit curve-base height bound (Theorem~B) across all $d \ge 2N$ in every dimension, including the boundary threshold $d = 2N$.}
+\label{fig:hypersurfaces}
+\end{figure}
+
+Before this paper, the geometric Bombieri--Lang conjecture for moving varieties over characteristic-zero function fields was known for curves of genus at least two~\cite{Grauert1965,Manin1963}, subvarieties of abelian varieties~\cite{Buium1992,Raynaud1983}, smooth projective varieties with ample cotangent bundle~\cite{MD1984,Noguchi1981}, and finite covers of abelian varieties~\cite{X,XY}. Constant hyperbolic varieties were covered by Noguchi (see~\cite[p.~4]{XY}). Although very high-degree complete intersections of codimension at least their dimension can have ample cotangent bundle, every smooth hypersurface $X \subset \mathbb{P}^N_K$ of dimension $N - 1 \ge 2$ has trivial Albanese variety and a cotangent bundle that is not ample. None of those results applies to non-isotrivial moving hypersurfaces. Xie~\cite[\S8]{X} singled out general hypersurfaces of large degree as a basic testing ground beyond abelian varieties.
+
+In this paper we settle the very general case of that testing ground in every dimension. Specifically we prove the strong geometric Bombieri--Lang conjecture with constant normalizations for very general smooth complete intersections of large degree whose defining equations may move, together with every closed subvariety and every finite cover. In particular we cover every very general moving hypersurface $X \subset \mathbb{P}^N_K$ that satisfies
+\[
+d \ge 2N \qquad (N \ge 2).
+\]
+Over a curve function field $K = k(C)$ we also prove an explicit height bound for every rational point with no exceptional locus, including at the boundary degree.
+
+\subsection{Notation and main theorems}
+
+\begin{table}[!t]
+\centering
+\caption{Known classes for the geometric Bombieri--Lang conjecture over function fields $K/k$ ($\operatorname{char} k = 0$).}
+\label{tab:comparison}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Class of varieties $X/K$ & Dimension & Moving equations & Reference \\
+\midrule
+Smooth curves of genus $g \ge 2$ & $n = 1$ & Yes & Manin~\cite{Manin1963}, Grauert~\cite{Grauert1965} \\
+Subvarieties of abelian varieties & Any $n$ & Yes & Raynaud~\cite{Raynaud1983}, Buium~\cite{Buium1992} \\
+Varieties with ample $\Omega^1_X$ & Any $n$ & Yes & Noguchi~\cite{Noguchi1981}, Martin-Deschamps~\cite{MD1984} \\
+Finite covers of abelian varieties & Any $n$ & Yes & Xie--Yuan~\cite{XY}, Gao (surveyed in~\cite{X}) \\
+Constant hyperbolic varieties & Any $n$ & No (constant) & Noguchi (1992), cited in~\cite[p.~4]{XY} \\
+\midrule
+Complete intersections ($D \ge N{+}n{+}1$, & Every $n \ge 1$ & Yes ($k = \bar{k}$, & This paper (Theorems~A and~B) \\
+\quad very general over $\overline{\mathbb{Q}}$) \& covers & & \quad $\overline{\mathbb{Q}}$-generic) & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Let $k$ be an algebraically closed field of characteristic zero and let $K/k$ be a finitely generated extension. Inside $k$ we write $k_0$ for the algebraic closure of $\mathbb{Q}$, which satisfies $k_0 \simeq \overline{\mathbb{Q}}$. Unless we state otherwise, all varieties are integral. In the formulation of Xie and Yuan~\cite[Conjecture~1.1]{XY}, the algebraic special locus $\operatorname{Sp}_{\mathrm{alg}}(Y)$ is the Zariski closure of the union of images of nonconstant rational maps from abelian varieties over $\bar{K}$ into $Y_{\bar{K}}$:
+
+\begin{unnumconj}
+Let $K$ be a finitely generated extension of a characteristic-zero field $k$ algebraically closed in $K$, and let $Y$ be a projective $K$-variety. Then all $K$-rational points outside $\operatorname{Sp}_{\mathrm{alg}}(Y)$ come from constant $k$-points of finitely many birationally constant closed subvarieties $Z_j \subset Y$ including every irreducible component of the Zariski closure of $(Y \setminus \operatorname{Sp}_{\mathrm{alg}}(Y))(K)$. When $Y_{\bar{K}}$ contains no rational curves, the birational constant models identify with the normalizations of the $Z_j$.
+\end{unnumconj}
+
+Now let $X \subset \mathbb{P}^N_K$ be a smooth complete intersection of dimension $n = N - s \ge 1$ that is cut out by $s \ge 1$ homogeneous equations of positive degrees $d_1, \ldots, d_s$. For the parameter space we set
+\begin{equation}\label{eq:params}
+D = \sum_{i=1}^s d_i, \qquad M_i = \binom{N+d_i}{d_i} - 1, \qquad M = \sum_{i=1}^s M_i, \qquad A = \prod_{i=1}^s \mathbb{P}^{M_i}_{k_0}.
+\end{equation}
+Projectively we record the coefficients of the defining equations as a point $a = (a_1, \ldots, a_s) \in A(K)$. Writing $k_0(a)$ for the subfield of $K$ that is generated over $k_0$ by the coordinate ratios of $a$, we set
+\begin{equation}\label{eq:defect}
+r = \operatorname{trdeg}_{k_0} k_0(a), \qquad c = M - r, \qquad \epsilon = D - N - n - 1 - c.
+\end{equation}
+The defect $c$ counts how many independent coefficient parameters are lost relative to a generic tuple over $k_0$. Each unit of defect $c$ raises the exterior wedge degree that we use in Section~2 by one and therefore raises our required degree sum $D$ by one.
+
+Throughout the paper we assume that $\epsilon \ge 0$. For simplicity we keep smoothness of $X$ in our statements, yet our proof needs only that $X$ has the expected dimension since we draw all differential forms from the smooth universal incidence variety. If $c = 0$, the tuple $a$ avoids every proper closed subset of $A$ that is defined over the countable field $k_0$, and hence the defining equations are very general. This condition depends on the presentation that we choose, and one such presentation suffices. For instance $a$ may vary over a curve over $k$ while remaining generic over $k_0$. By contrast, our theorems do not apply to arbitrary equations over a fixed field of small absolute transcendence degree such as $\overline{\mathbb{Q}}(t)$.
+
+\begin{maintheorem}\label{thm:A}
+Let $Y$ be any projective $K$-variety admitting a finite morphism to $X$, including a closed immersion. Every positive-dimensional closed integral subvariety of $Y_{\bar{K}}$ is of general type. Moreover, there exist finitely many distinct closed $K$-subvarieties $Z_j \subset Y$, including every irreducible component of the Zariski closure of $Y(K)$, and normal projective $k$-varieties $W_j$ with finite birational $K$-morphisms
+\begin{equation}\label{eq:const-pieces}
+\rho_j : (W_j)_K \longrightarrow Z_j, \qquad Y(K) = \bigcup_j \rho_j(W_j(k)).
+\end{equation}
+In particular, each map $\rho_j$ identifies $(W_j)_K$ with the normalization of $Z_j$. Every $Z_j$ lies in the Zariski closure of $Y(K)$, and the empty union is allowed. If $Y(K)$ is Zariski dense in $Y$, then $Y$ is birationally constant over $K$, and outside the constant points of that model all remaining points of $Y(K)$ lie in a proper closed subset of $Y$.
+\end{maintheorem}
+
+A singular variety is of general type if the canonical bundle on a smooth projective resolution is big. Throughout we call a variety isotrivial if it is birational to a constant variety after a finite field extension. From Theorem~\ref{thm:A} we immediately derive the non-density statement:
+
+\begin{unnumcor}
+If $Y$ is a positive-dimensional projective $K$-variety admitting a finite morphism to $X$ and $Y$ is not birationally isotrivial, then $Y(K)$ is not Zariski dense in $Y$.
+\end{unnumcor}
+
+If $Y$ is normal and $Y(K)$ is dense, from \eqref{eq:const-pieces} we deduce that $Y$ itself is isomorphic to a constant variety over $K$. For nonnormal $Y$ we have the isomorphism on the normalization. We apply Theorem~\ref{thm:A} to $X$ itself as well as to iterated finite covers and closed subvarieties in any order, and on a reducible scheme we apply it to each reduced irreducible component.
+
+\begin{maintheorem}\label{thm:B}
+Suppose $K = k(C)$ for a smooth projective curve $C/k$, and write $h_C$ for the degree of a morphism to projective space measured by the hyperplane bundle. Set
+\begin{equation}\label{eq:height-consts}
+H = \sum_{i=1}^s M_i h_C(a_i), \qquad B = H + \max(2g(C) - 2, 0), \qquad d_* = \max_{1 \le i \le s} d_i.
+\end{equation}
+Then for every $x \in X(K)$, we have
+\begin{equation}\label{eq:height-bound}
+h_C(x) \le
+\begin{cases}
+B / \epsilon & \text{if } \epsilon > 0, \\
+(d_* + 2) B & \text{if } \epsilon = 0.
+\end{cases}
+\end{equation}
+\end{maintheorem}
+
+For a point $x$ that is defined over any finite extension $k(C')/k(C)$, we apply \eqref{eq:height-consts}--\eqref{eq:height-bound} on the smooth projective curve $C'$. The coefficient height scales to $[k(C'):k(C)]H$ while the defect $c$ is unchanged. If we divide \eqref{eq:height-bound} by $[k(C'):k(C)]$, we bound the normalized height by
+\[
+\frac{h_{C'}(x)}{[k(C'):k(C)]} \le
+\begin{cases}
+\dfrac{H + \max(2g(C')-2,0)/[k(C'):k(C)]}{\epsilon} & \text{if } \epsilon > 0, \\[6pt]
+(d_* + 2)\!\left(H + \dfrac{\max(2g(C')-2,0)}{[k(C'):k(C)]}\right) & \text{if } \epsilon = 0.
+\end{cases}
+\]
+
+\subsection{Context and strategy}
+
+In Theorem~\ref{thm:A} we settle the Xie--Yuan conjecture~\cite[Conjecture~1.1]{XY} for the varieties above when the constant field $k$ is algebraically closed, whereas \cite[Conjecture~1.1]{XY} allows $k$ to be algebraically closed in $K$. In Figure~\ref{fig:hypersurfaces} and Table~\ref{tab:comparison} we compare our results with previously known classes. Even though the algebraic special locus is empty in our setting, we still need the constant subvarieties in \eqref{eq:const-pieces}:
+
+\begin{unnumex}
+Take a pencil of hypersurfaces of degree $d \ge 2N$ in $\mathbb{P}^N$ ($N \ge 3$) spanned by two independently generic generators over a large field $k$, with a parameter transcendental over $k$. Since the linear-combination map is dominant, the generic member of the pencil still satisfies $c = 0$. Its base locus has dimension $N - 2 \ge 1$ and contributes infinitely many constant rational points.
+\end{unnumex}
+
+The subvariety geometry of fixed very general complete intersections goes back to Clemens~\cite{C}, Ein~\cite{E}, Voisin~\cite{V}, and Pacienza~\cite{P} (see also \cite{BP} for recent degree thresholds on fixed complete intersections). At $c = 0$, Ein~\cite{E} proved the general-type threshold $D \ge N + n + 1$ and Clemens~\cite{C} proved the curve genus bound \eqref{eq:genus} for hypersurfaces. Voisin~\cite[Theorem~1.4]{V} tracked the degree shift by parameter codimension and linked fibres of an evaluation map on invariant hyperplanes to lines~\cite[Proposition~1.7, \S1.9]{V}. Below we build explicit global generators of $T_{U/k_0}(L)$ on the universal incidence variety without invoking the $\bigwedge^2 T(1)$ base-locus claim that was corrected in~\cite{V}. Our main difficulty is a point $x \in X(K)$ whose coordinates move with the defining equations. Since such a point need not trace a curve in any single geometric fibre, we cannot control its height by a fixed-fibre genus bound.
+
+To handle moving equations we differentiate over $k_0$ rather than $k$. Even over a curve $C/k$, the graph of $(x,a)$ has absolute differential rank at least $r$. By pulling back globally generated twisted exterior powers on the smooth universal incidence variety $U$, we produce global sections of a single line bundle $\mathcal{M}$ that satisfies
+\[
+0 \le \deg \mathcal{M} \le B - \epsilon h_C(x).
+\]
+If $\epsilon > 0$, we establish \eqref{eq:height-bound} at once. At the boundary $\epsilon = 0$ no positive multiple of $h_C(x)$ survives. There we fix $n + c - 1$ contraction inputs and we inspect the ratios of the outputs in the last slot. From those ratios we recover either $x$ itself or the Pl\"ucker coordinates of a line $\ell$ through $x$ whose joint basis height is at most $B$. Since $X$ contains no geometric line, we restrict a nonvanishing defining polynomial to $\ell$ and we apply the non-archimedean Gauss lemma so that we bound $h_C(x) \le (d_* + 2)B$.
+
+Over a higher-dimensional base $S/k$ we restrict to a single geometric generic curve $C \subset S$ and we bound projective heights on $X(K)$ and on every finite cover $Y \to X$. By projective Noether normalization we parameterize all bounded points by finitely many smooth families over $k$. From Guerra--Pirola rigidity~\cite{GP} and Kobayashi--Ochiai / Bartsch--Javanpeykar finiteness~\cite{BJ,KO} we descend birational constant models to $K$. Then we compare the curves that are contracted by two proper birational morphisms from a fixed smooth model, and we prove constancy of the normalizations themselves without needing a smooth minimal model over $K$.
+
+\section{Absolute forms on the incidence variety}
+
+All differential forms that we use live on the universal incidence variety. On $\mathbb{P}^N$ we write $L$ for the hyperplane bundle, and on the $i$-th coefficient space $\mathbb{P}^{M_i}_{k_0}$ we write $A_i$ for the hyperplane bundle. Throughout we use additive notation for line bundles and we omit pullback symbols whenever no confusion arises. For the homogeneous coordinates on $\mathbb{P}^{M_i}_{k_0}$ we write $a_{i,J}$, indexed by multi-indices $J$ with $|J| = d_i$, and over $k_0$ we form
+\begin{equation}\label{eq:incidence}
+U = \left\{(x, a) \in \mathbb{P}^N \times A : \sum_{|J|=d_i} a_{i,J} x^J = 0 \text{ for all } i = 1, \ldots, s\right\}.
+\end{equation}
+
+For each fixed $x \in \mathbb{P}^N$ the $i$-th equation cuts out one hyperplane in $\mathbb{P}^{M_i}_{k_0}$, since evaluation at $x$ maps the trivial bundle of degree-$d_i$ homogeneous polynomials surjectively onto $\mathcal{O}_{\mathbb{P}^N}(d_i)$. If we projectivize the kernel in the convention of lines, we form a projective bundle over $\mathbb{P}^N$, and $U \to \mathbb{P}^N$ is the fibre product of these $s$ projective bundles. Hence $U$ is smooth everywhere over $k_0$, even over parameter points whose fibres are singular or have excess dimension. Its dimension is $\dim U = M + n$. Since the $s$ defining equations form a regular sequence on $\mathbb{P}^N \times A$, by adjunction we have
+\begin{equation}\label{eq:canonical-U}
+K_U = (D - N - 1)L - \sum_{i=1}^s M_i A_i.
+\end{equation}
+
+In Section~4 we need only global generation of $T_{U/k_0}(L)$. At the boundary $\epsilon = 0$ in Section~5 we also use the explicit linear dependence on $x$ in the vertical generators below so that we extract either $x$ or a Pl\"ucker line through it.
+
+\begin{lemma}\label{lem:2.1}
+The twisted tangent bundle $T_{U/k_0}(L)$ is globally generated by the following two families of sections:
+\begin{enumerate}
+\item the \emph{group fields}, given by the infinitesimal simultaneous action of $\mathrm{GL}_{N+1}$ on points and defining polynomials by inverse substitution, multiplied by each homogeneous coordinate $x_j$ of $x$;
+\item the \emph{vertical fields}: for each $i \in \{1, \ldots, s\}$, each multi-index $I$ of degree $d_i - 1$, each multi-index $J$ of degree $d_i$, and each pair $j, h \in \{0, \ldots, N\}$,
+\begin{equation}\label{eq:vert-fields}
+a_{i,J}\left(x_j \frac{\partial}{\partial a_{i, I + e_h}} - x_h \frac{\partial}{\partial a_{i, I + e_j}}\right).
+\end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Since $\mathrm{GL}_{N+1}$ acts transitively on $\mathbb{P}^N$, the group fields in~(1) project onto global generators of $T_{\mathbb{P}^N/k_0}(L)$. In~\eqref{eq:vert-fields} the dependence on the coefficient coordinates is homogeneous linear, and by the Euler sequence these vector fields descend to $\mathbb{P}^{M_i}_{k_0}$ while the twist $L$ accounts for the degree-$1$ factor in $x$. By applying \eqref{eq:vert-fields} to the $i$-th incidence equation we compute
+\[
+a_{i,J}\bigl(x_j x^{I + e_h} - x_h x^{I + e_j}\bigr) = 0,
+\]
+whence every field in~\eqref{eq:vert-fields} is tangent to $U$.
+
+At a fixed point $(x,a) \in U$ we pick nonzero homogeneous representatives of $x$ and of each $a_i$. Under these choices we identify the vertical tangent space along the $i$-th factor with the kernel of evaluation at $x$ on degree-$d_i$ polynomials modulo the line that is spanned by $a_i$. In indeterminates $X = (X_0, \ldots, X_N)$, the linear forms $x_j X_h - x_h X_j$ generate the homogeneous ideal of $x$. If we multiply them by every monomial $X^I$ of degree $d_i - 1$, we span the evaluation kernel completely, including when $d_i = 1$. Since some coordinate $a_{i,J}$ is nonzero, with the fields \eqref{eq:vert-fields} we span the vertical tangent space at $(x,a)$ (compare~\cite[Proposition~2.2(i)]{P} for the generation of the twisted evaluation kernel).
+\end{proof}
+
+From Lemma~\ref{lem:2.1} we deduce that for every integer $q$ with $0 \le q \le M + n$, the bundle
+\begin{equation}\label{eq:contraction}
+\bigwedge^{M+n-q}\!\big(T_{U/k_0}(L)\big)
+\;\simeq\;
+\Omega^q_{U/k_0}\!\left((M + n - q - D + N + 1)L + \sum_{i=1}^s M_i A_i\right)
+\end{equation}
+is globally generated by exterior wedges of the fields that we listed in Lemma~\ref{lem:2.1}, where we used the contraction isomorphism with $K_U$ and \eqref{eq:canonical-U}. Since $M - r = c$, the $L$-twist coefficient in \eqref{eq:contraction} is
+\[
+M + n - q - D + N + 1 =
+\begin{cases}
+-\epsilon & \text{if } q = r, \\
+-\epsilon - b & \text{if } q = r + b.
+\end{cases}
+\]
+In Section~3 we use $q = r + b$ to control $b$-dimensional subvarieties, and in Sections~4 and~5 we use $q = r$ to bound heights of moving points over curves.
+
+\section{Subvarieties and special loci}
+
+Let $E$ be any algebraically closed overfield of $K$. For a smooth $E$-variety $S$ of dimension $b$ we consider the short exact sequence of K\"ahler differentials
+\begin{equation}\label{eq:kahler-seq}
+0 \longrightarrow \mathcal{O}_S \otimes_E \Omega^1_{E/k_0} \longrightarrow \Omega^1_{S/k_0} \longrightarrow \Omega^1_{S/E} \longrightarrow 0.
+\end{equation}
+In \'etale local coordinates \eqref{eq:kahler-seq} splits locally as a sequence of $\mathcal{O}_S$-modules. Throughout we work with algebraic K\"ahler differentials with no topology on the fields. Even if $\Omega^1_{E/k_0}$ has infinite dimension over $E$, we may apply any $E$-linear functional to its exterior powers. If we pass to the top relative step of the exterior filtration of \eqref{eq:kahler-seq}, we form a canonical surjection
+\begin{equation}\label{eq:top-quotient}
+\Omega^{r+b}_{S/k_0} \longrightarrow \Omega^r_{E/k_0} \otimes_E K_S.
+\end{equation}
+Every $(r+b)$-form in $\Omega^{r+b}_{S/k_0}$ involves at least $r$ factors from $\mathcal{O}_S \otimes_E \Omega^1_{E/k_0}$, and we quotient out by those that have at least $r+1$ such factors.
+
+\begin{proposition}\label{prop:3.1}
+Let $S$ be a smooth projective $E$-variety of dimension $b > 0$, and let $f : S \to X_E$ be a morphism that is generically finite onto its image. Then the line bundle $K_S - (\epsilon + b) f^* L$ admits a nonzero global section.
+\end{proposition}
+
+\begin{proof}
+Consider the $k_0$-morphism $(f, a) : S \to U$. At the generic point of $S$, the image of the cotangent pullback from $U$ contains $r$ independent constant differentials that we form by differentiating $r$ algebraically independent coordinate ratios of $a$. This holds by separability in characteristic zero after we extend a transcendence basis of $k_0(a)/k_0$. Modulo $\Omega^1_{E/k_0}$ the image has rank $b$, since the ratios of the homogeneous coordinates of $f$ generate a subfield over which $E(S)$ is finite separable. If we wedge those $r$ constant differentials with $b$ lifts of independent relative differentials, we prove that the composite map from $(f,a)^*\Omega^{r+b}_{U/k_0}$ to \eqref{eq:top-quotient} is nonzero at the generic point of $S$.
+
+Since $b \le n$ we have $M + n - r - b = n + c - b \ge c \ge 0$. From \eqref{eq:contraction} with $q = r + b$ we select a global generating section whose image in $\Omega^r_{E/k_0} \otimes_E (K_S - (\epsilon + b)f^*L)$ is nonzero. On $S$ the parameter bundles $A_i$ are trivialized by the constant point $a \in A(E)$. After we fix a trivialization of their fibres, we apply an $E$-linear functional on $\Omega^r_{E/k_0}$ that preserves nonvanishing. Even if $\Omega^r_{E/k_0}$ is infinite dimensional, we pick one coordinate functional in an $E$-basis since the generic value is a finite sum of pure tensors. In this way we construct a nonzero global section of $K_S - (\epsilon + b)f^*L$.
+\end{proof}
+
+Since $f$ is generically finite onto its image, $f^*L$ is big, and from Proposition~\ref{prop:3.1} we deduce that $S$ is of general type. If we apply this to a smooth projective resolution~\cite{EH} of any positive-dimensional closed subvariety of $X_E$ (or of a variety that is finite over $X_E$), we conclude that every such subvariety is of general type, since the resolution maps generically finitely onto its image even when the subvariety lies inside the branch locus. At $b = 1$ we take degrees in Proposition~\ref{prop:3.1} and we obtain
+\begin{equation}\label{eq:genus}
+2g(S) - 2 \ge (\epsilon + 1) \deg f^* L.
+\end{equation}
+Since $\epsilon \ge 0$ and $\deg f^*L \ge 1$ we have $2g(S) - 2 \ge 1$, whence $g(S) \ge 2$ and $X_E$ contains no rational curves or projective lines. At $c = 0$ we recover Ein's threshold~\cite{E} from Proposition~\ref{prop:3.1} and Clemens's genus bound~\cite{C} for hypersurfaces from \eqref{eq:genus}. Our absolute formulation holds over any algebraically closed $E \supset K$ and for every $c \ge 0$ over $k_0$.
+
+Next we rule out positive-dimensional images of abelian varieties. Suppose an abelian variety $G/E$ maps dominantly and rationally onto a positive-dimensional closed subvariety $W \subset X_E$ (or of a finite cover of $X_E$). Let $\widetilde{W} \to W$ be a smooth projective resolution; composing with its birational inverse forms a dominant rational map $\phi : G \dashrightarrow \widetilde{W}$. Since $\widetilde{W}$ is of general type, we pick two $E$-linearly independent sections $\omega_1, \omega_2 \in H^0(\widetilde{W}, K_{\widetilde{W}}^{\otimes m})$ for some $m \ge 1$ and pull them back to
+\[
+\phi^*\omega_1, \ \phi^*\omega_2 \in H^0\!\left(G,\, (\Omega^{\dim W}_{G/E})^{\otimes m}\right).
+\]
+Since $\widetilde{W}$ is proper and $G$ is smooth, $\phi$ is defined in codimension one on $G$, and since the bundle is locally free we extend $\phi^*\omega_1$ and $\phi^*\omega_2$ across $G$. On $G$ the cotangent bundle is trivialized by translation-invariant $1$-forms and every global regular function is constant, whence both sections are translation-invariant. Yet both come from $K_{\widetilde{W}}^{\otimes m}$ under the same differential map, and their ratio is the pullback of the nonconstant rational function $\omega_1/\omega_2$. As a ratio of two invariant tensors that function must be constant on $G$, contradicting injectivity of pullback under a separable dominant map. Hence the algebraic special locus of $Y_{\bar{K}}$ is empty.
+
+\section{Height from absolute rank}
+
+For this section we set $K = k(C)$ for a smooth projective curve $C/k$. For any nonzero vector $z = (z_\alpha) \in k(C)^l$ we define the projective height
+\begin{equation}\label{eq:height-def}
+h_C([z]) = -\sum_{v \in C(k)} \min_\alpha \operatorname{ord}_v(z_\alpha), \qquad \operatorname{ord}_v(0) = +\infty.
+\end{equation}
+By the product formula on $C$, \eqref{eq:height-def} is unchanged if we scale $z$ by a nonzero element of $k(C)$. Once we factor out local common denominators at every point $v \in C(k)$, we identify $h_C([z])$ with the degree of the morphism $C \to \mathbb{P}^{l-1}_k$ measured by $\mathcal{O}(1)$ as in Theorem~\ref{thm:B}. If we divide any nonzero tuple of global sections of a line bundle $\mathcal{M}$ on $C$ by a rational trivialization, we produce a point whose height is at most $\deg \mathcal{M}$. If we drop entries, repeat entries, flip signs, or append zeros, we never raise the height as long as the new tuple is nonzero.
+
+Fix a point $x \in X(k(C))$. Since $U$ is projective over $k_0$ and $C$ is a smooth curve, we extend $(x,a)$ to a unique $k_0$-morphism $u : C \to U$. The morphism to $\mathbb{P}^N \times A$ extends across every point of $C$ and obeys \eqref{eq:incidence} everywhere since it holds at the generic point. Here we do not assume that the fibre over $a(v)$ is smooth at $x(v)$. By the definition $r = \operatorname{trdeg}_{k_0} k_0(a)$, the pullback on absolute differentials at the generic point of $C$ has rank at least $r$, even if most of the independent coefficient ratios lie in $k$. At $q = r$ in \eqref{eq:contraction} we pull back the global generators of $\bigwedge^{M+n-r}(T_{U/k_0}(L))$ along $u$ and we produce a nonzero tuple of global sections of
+\begin{equation}\label{eq:omega-L}
+\Omega^r_{C/k_0} \otimes \mathcal{L}, \qquad
+\mathcal{L} = u^*\mathcal{O}_U\!\left(-\epsilon L + \sum_{i=1}^s M_i A_i\right), \qquad
+\deg \mathcal{L} = H - \epsilon h_C(x).
+\end{equation}
+
+If $r = 0$ we use zeroth exterior powers with $\Omega^0_{C/k_0} = \mathcal{O}_C$. If $r > 0$ the exterior filtration of \eqref{eq:kahler-seq} on $C$ gives the short exact sequence
+\begin{equation}\label{eq:curve-filt}
+0 \longrightarrow \Omega^r_{k/k_0} \otimes_k \mathcal{O}_C \longrightarrow \Omega^r_{C/k_0} \longrightarrow \Omega^{r-1}_{k/k_0} \otimes_k K_C \longrightarrow 0.
+\end{equation}
+There are two cases:
+\begin{enumerate}
+\item If at least one section in our tuple from \eqref{eq:omega-L} has nonzero image in $\Omega^{r-1}_{k/k_0} \otimes_k (K_C \otimes \mathcal{L})$, we compose with that projection and we apply one $k$-linear functional on $\Omega^{r-1}_{k/k_0}$ that keeps at least one output nonzero.
+\item Otherwise every section in the tuple lies in $\Omega^r_{k/k_0} \otimes_k \mathcal{L}$, and we apply one $k$-linear functional on $\Omega^r_{k/k_0}$ that keeps at least one output nonzero (with the identity map when $r = 0$).
+\end{enumerate}
+Since each end term of \eqref{eq:curve-filt} twisted by $\mathcal{L}$ is a direct sum of copies of one line bundle, we require no splitting of \eqref{eq:curve-filt}.
+
+In either case we produce a nonzero list of global sections of one common line bundle $\mathcal{M}$ that is equal to either $K_C \otimes \mathcal{L}$ or $\mathcal{L}$. Since $\mathcal{M}$ has a nonzero global section and $\deg K_C = 2g(C) - 2$, we have
+\begin{equation}\label{eq:deg-M}
+0 \le \deg \mathcal{M} \le B - \epsilon h_C(x).
+\end{equation}
+If $\epsilon > 0$, from \eqref{eq:deg-M} we deduce $h_C(x) \le B/\epsilon$, which proves the strict-range case of \eqref{eq:height-bound}. If $\epsilon = 0$, we have $\deg \mathcal{M} \le B$ and we keep the entire list of sections with all linear relations among them; applying one common functional to every output in \eqref{eq:curve-filt} is what preserves those relations.
+
+\section{Recovering the point at equality}
+
+Assume that $\epsilon = 0$ and write $F = k(C)$. Since $M + n - r = n + c \ge 1$, the contraction in \eqref{eq:contraction} takes $n + c$ inputs from Lemma~\ref{lem:2.1}. If we hold $n + c - 1$ inputs fixed, one slot remains free whose outputs are global sections of $\mathcal{M}$ (of degree at most $B$) that depend linearly on the final tangent generator; as we vary that generator we read off either the point $x$ itself or the Pl\"ucker coordinates of a line $\ell$ through $x$ (Figure~\ref{fig:plucker}).
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=0.96\textwidth]{figures/fig2_plucker_line_mechanism.pdf}
+\caption{Geometric mechanism at the boundary degree $\epsilon = 0$ (Section~5). Top panel~(a): evaluating the last slot of the alternating contraction on the vertical fields \eqref{eq:vert-fields} yields the Pl\"ucker array $(P_{jh})$ of a line $\ell = \operatorname{span}(p^{(1)}, p^{(2)})$ through $x$ with joint basis height at most $B$; since $X$ contains no lines by \eqref{eq:genus}, we have $\ell \not\subset X$. Bottom panel~(b): restricting a nonvanishing defining polynomial $F_{i'}$ to $\ell \simeq \mathbb{P}^1_F$ produces a nonzero binary form $G(S,T)$ vanishing at $x = [s_0 : t_0]$, and non-archimedean Gauss additivity gives $h_C(x) \le (d_* + 2)B$.}
+\label{fig:plucker}
+\end{figure}
+
+At the generic point of $C$ we fix homogeneous representatives of $x$ and of each $a_i$ over $F$, and we fix rational trivializations of the line bundles there. By \eqref{eq:contraction} and the linear operations of Section~4, we form our scalar outputs as we apply a single alternating $(n+c)$-linear form to the generating sections of Lemma~\ref{lem:2.1}. Among all tuples of $n + c$ generators we select one with nonzero output and we hold its first $n + c - 1$ entries fixed. The remaining slot defines an $F$-linear functional $\Lambda$ on the fibre of $T_{U/k_0}(L)$ at $(x,a)$ that is nonzero on at least one generator of Lemma~\ref{lem:2.1}. As we vary the last input through all generators of Lemma~\ref{lem:2.1}, we extract a sublist of our global sections of $\mathcal{M}$ in the same rational trivialization, where any nonzero scalar factor from the trivializations cancels in projective height.
+
+There are two cases for the generator on which $\Lambda$ is nonzero. First suppose that $\Lambda$ is nonzero on one of the group fields from Lemma~\ref{lem:2.1}(1) multiplied by some coordinate $x_j$. Holding that group element fixed as we vary the multiplier $x_j$ over $j = 0, \ldots, N$, we construct an $(N+1)$-tuple of global sections of $\mathcal{M}$ that is proportional to $(x_0, \ldots, x_N)$ over $F$. From \eqref{eq:height-def} and \eqref{eq:deg-M} we have $h_C(x) \le \deg \mathcal{M} \le B \le (d_* + 2)B$.
+
+In the other case $\Lambda$ is nonzero on some vertical field \eqref{eq:vert-fields} for fixed indices $i, I, J$ and some pair $j, h$. With $i, I, J$ fixed we vary $j, h \in \{0, \ldots, N\}$ and we write $P_{jh}$ for the resulting global sections of $\mathcal{M}$.
+
+\subsection{A line through the point}
+
+Geometrically the antisymmetric factor $x_j \partial_{a_{i, I + e_h}} - x_h \partial_{a_{i, I + e_j}}$ in \eqref{eq:vert-fields} pairs $x$ with the evaluation of $\Lambda$ along the monomial basis vectors $E_{I + e_h}$ and forms the exterior wedge $x \wedge v$ of a line through $x$. To make this precise, at the generic point of $C$ we use our trivializations to identify the twisted vertical tangent space along the $i$-th parameter factor with
+\begin{equation}\label{eq:vert-id}
+\ker\!\big(\mathrm{ev}_x : F^{M_i + 1} \to F\big) / F a_i.
+\end{equation}
+On \eqref{eq:vert-id} we restrict $\Lambda$, pull it back to $\ker(\mathrm{ev}_x)$, and extend it to an $F$-linear functional $\lambda : F^{M_i + 1} \to F$ as we assign any value on a complementary basis vector. If we write $E_J$ for the standard monomial basis vectors of $F^{M_i + 1}$, in our common rational trivialization we have
+\begin{equation}\label{eq:plucker}
+P_{jh} = x_j v_h - x_h v_j, \qquad v_h = a_{i,J}\lambda(E_{I + e_h}).
+\end{equation}
+Any other extension that we pick shifts $\lambda$ by a multiple of $\mathrm{ev}_x$. Since $x^{I + e_h} = x^I x_h$, that shift adds a scalar multiple of $x$ to the vector $v = (v_0, \ldots, v_N)$. The skew array $(P_{jh})$ is therefore the Pl\"ucker coordinate tuple of a well-defined projective line $\ell = \operatorname{span}(x,v) \subset \mathbb{P}^N_F$ that passes through $x$. By \eqref{eq:height-def} and \eqref{eq:deg-M} we bound its projective height above by $B$.
+
+Then we choose indices $u, w$ such that $P_{uw} \ne 0$, and we form the two vectors
+\begin{equation}\label{eq:line-basis}
+p^{(1)} = (P_{um})_{m=0}^N, \qquad p^{(2)} = (P_{wm})_{m=0}^N.
+\end{equation}
+From \eqref{eq:plucker} both $p^{(1)}$ and $p^{(2)}$ lie in $\operatorname{span}(x, v)$, and their $2 \times 2$ minor in columns $u, w$ is
+\[
+P_{uu} P_{ww} - P_{uw} P_{wu} = P_{uw}^2 \ne 0.
+\]
+Hence $p^{(1)}$ and $p^{(2)}$ form a basis of the $2$-dimensional subspace that defines $\ell$. All $2(N+1)$ entries of $(p^{(1)}, p^{(2)})$ come from the single global-section tuple $(P_{jh})$. Hence we bound their \emph{joint} projective height (measured as a single point in $\mathbb{P}^{2N+1}(F)$) above by $B$. This avoids any relative scaling mismatch between the two rows.
+
+\subsection{A binary equation}
+
+By \eqref{eq:genus} the variety $X_{\bar{F}}$ contains no line, whence $\ell \not\subset X$. Thus we may pick an index $i' \in \{1, \ldots, s\}$ (not necessarily the index $i$ that we used in \eqref{eq:plucker}) for which the defining homogeneous polynomial $F_{i'}$ restricts to a nonzero binary form of degree $d_{i'}$ on $\ell$:
+\begin{equation}\label{eq:binary}
+G(S, T) = F_{i'}\!\big(S p^{(1)} + T p^{(2)}\big).
+\end{equation}
+Each coefficient of $G(S, T)$ is a fixed integer-coefficient polynomial that is homogeneous of degree $1$ in $a_{i'}$ and homogeneous of degree $d_{i'}$ in the joint tuple $(p^{(1)}, p^{(2)})$. By taking local valuation minima in \eqref{eq:height-def} at every place $v \in C(k)$, we deduce that
+\begin{equation}\label{eq:height-G}
+h_C(G) \le h_C(a_{i'}) + d_{i'} B.
+\end{equation}
+
+Let $[s_0 : t_0] \in \mathbb{P}^1(F)$ represent $x$ in the basis \eqref{eq:line-basis}, where
+\[
+x = \bigl[s_0 p^{(1)} + t_0 p^{(2)}\bigr].
+\]
+Since $F_{i'}(x) = 0$, the linear form $t_0 S - s_0 T$ divides $G(S, T)$ in $F[S, T]$. At every place $v \in C(k)$ the minimum valuation of the coefficients is additive on polynomial products by Gauss's lemma. Explicitly we factor out the minimum valuations of each factor by powers of a uniformizer and we multiply the nonzero reductions in $k[S, T]$, whose product is nonzero. Once we sum over all $v \in C(k)$, projective heights of binary forms are additive with no archimedean error. Since the quotient $G(S,T)/(t_0 S - s_0 T)$ has nonnegative height, we deduce
+\begin{equation}\label{eq:final-bound}
+\begin{aligned}
+h_C([s_0 : t_0]) &\le h_C(G), \\
+h_C(x) &\le h_C([s_0 : t_0]) + B \le h_C(a_{i'}) + (d_{i'} + 1) B \le (d_* + 2) B.
+\end{aligned}
+\end{equation}
+For the first inequality on the second line we use bilinearity of $s_0 p^{(1)} + t_0 p^{(2)}$ along with the joint height bound $h_C([p^{(1)} : p^{(2)}]) \le B$. Since $M_{i'} \ge 1$, for the last inequality we use $h_C(a_{i'}) \le H \le B$. Thus we prove Theorem~\ref{thm:B}; for the finite-extension assertion we multiply degrees under finite base change of $C$.
+
+\section{Higher-dimensional bases and finite morphisms}
+
+Below we derive Theorem~\ref{thm:A} from Theorem~\ref{thm:B} in four steps. First we bound projective heights over higher-dimensional bases and finite covers (Lemmas~\ref{lem:6.1} and~\ref{lem:6.2}) and we parameterize all bounded points by constant families (Proposition~\ref{prop:7.1}). Then we descend birational constant models (Proposition~\ref{prop:8.1}), prove constancy of normalizations (Proposition~\ref{prop:9.1}), and assemble these pieces in Section~10.
+
+If $K = k$, we obtain Theorem~\ref{thm:A} by taking the normalization of $Y$, since $k$ is algebraically closed and every variety is its own constant model. Assume therefore that $m = \operatorname{trdeg}_k K \ge 1$. Over $k$ we fix a smooth projective model $S$ of $K$ (which exists by~\cite{EH}) and we pick a very ample divisor $P$ on $S$. For any nonzero tuple $z = (z_\alpha) \in K^l$ we set
+\begin{equation}\label{eq:higher-height}
+h_P([z]) = -\sum_V \min_\alpha \operatorname{ord}_V(z_\alpha)\,\big(V \cdot P^{m-1}\big),
+\end{equation}
+where $V$ ranges over all prime divisors of $S$. Since principal divisors have intersection zero with $P^{m-1}$, for the height \eqref{eq:higher-height} we have the same scaling invariance, nonnegativity, polynomial evaluation bound, and Gauss product property as in \eqref{eq:height-def}.
+
+\begin{lemma}\label{lem:6.1}
+The set $X(K)$ has bounded height $h_P$.
+\end{lemma}
+
+\begin{proof}
+If $m = 1$ we apply Theorem~\ref{thm:B} on $S$. Assume that $m > 1$. Let $k'$ be an algebraic closure of the function field of the $(m-1)$-fold product of dual projective spaces that parameterize hyperplanes for $P$, and let $C \subset S_{k'}$ be the intersection of the $m - 1$ geometric generic hyperplanes. By Bertini's theorem $C$ is smooth and integral. Since the incidence of a point and $m - 1$ hyperplanes through it is integral and dominates $S$, the generic point of $C$ maps to the generic point of $S$. We therefore obtain a $k$-embedding $K \hookrightarrow k'(C)$ under which the algebraic closure of $\mathbb{Q}$ in $k'$ is still $k_0$ and the rank $r$ is unchanged.
+
+For every nonzero tuple $z \in K^l$ we claim that
+\[
+h_P([z]) = h_C([z|_C]).
+\]
+If we remove the common divisorial part of the coordinates of $z$ on $S$, we are left with a linear system whose base locus has codimension at least two in $S$. Its line bundle has degree $h_P([z])$ against $P^{m-1}$. By incidence dimension the geometric generic curve $C$ avoids every codimension-two locus that is defined over $k$. The identity therefore holds on the same curve $C$ for every tuple $z \in K^l$, even if $k$ is uncountable. Applying Theorem~\ref{thm:B} over $k'(C)$ with this fixed genus $g(C)$ and the fixed heights $h_C(a_i) = h_P(a_i)$ lets us derive a uniform upper bound on $h_P(x)$ for all $x \in X(K)$.
+\end{proof}
+
+\begin{lemma}\label{lem:6.2}
+Let $\pi : Y \to X$ be a finite morphism of projective $K$-varieties. In every projective embedding of $Y$, there exist constants $b_1, b_2$ independent of $y \in Y(K)$ such that
+\begin{equation}\label{eq:finite-height}
+h_P(y) \le b_1 h_P(\pi(y)) + b_2.
+\end{equation}
+In particular, $Y(K)$ has bounded projective height $h_P$.
+\end{lemma}
+
+\begin{proof}
+To prove \eqref{eq:finite-height} on standard affine charts, we fix a chart $X_i = \{x_i \ne 0\} \subset X$ that contains $\pi(y)$. Since $\pi$ is finite, $\mathcal{O}(\pi^{-1}(X_i))$ is a finite $\mathcal{O}(X_i)$-algebra. We pick finitely many $K$-algebra generators $u_j$ of $\mathcal{O}(\pi^{-1}(X_i))$, for instance by adjoining the pulled-back affine coordinates of $X_i$ to a finite set of relative $\mathcal{O}(X_i)$-algebra generators. Each $u_j$ is integral over $\mathcal{O}(X_i)$ and satisfies a monic equation whose coefficients are fixed polynomials over $K$ in the affine coordinates of $X_i$.
+
+At $\pi(y)$ we evaluate those coefficients, homogenize to a common degree, and apply the polynomial bound from \eqref{eq:higher-height}. In this way we bound the projective height of each monic equation's coefficient vector by a linear function of $h_P(\pi(y))$, where the additive constant accounts for the fixed coefficients in $K$. After we homogenize in the unknown and apply the Gauss product property of \eqref{eq:higher-height}, we bound $h_P([1 : u_j(y)])$ by that same linear function. By summing maximum pole orders over $j$ we have
+\[
+h_P([1 : u_1(y) : \cdots]) \le \sum_j h_P([1 : u_j(y)]).
+\]
+
+On $\pi^{-1}(X_i)$ we pick a finite cover by principal opens on which the given projective embedding of $Y$ is represented by tuples of polynomials in the $u_j$ that have no simultaneous zero after we clear denominators. Once we homogenize, apply the polynomial height bound again, and take the maximum of $b_1, b_2$ over the $N + 1$ charts $X_i$, we prove \eqref{eq:finite-height}. Together with Lemma~\ref{lem:6.1}, we conclude that $Y(K)$ has bounded height $h_P$.
+\end{proof}
+
+\section{Parameterizing the bounded points}
+
+In this section we prove that bounded projective heights force all rational points of $Y$ to arise from finitely many constant parameter varieties.
+
+\begin{proposition}\label{prop:7.1}
+Let $Y \subset \mathbb{P}^l_K$ be a projective variety whose rational points $Y(K)$ have bounded height $h_P$. Then there exist finitely many nonempty smooth integral quasi-projective $k$-varieties $T$ and $K$-rational maps
+\begin{equation}\label{eq:param-map}
+\psi : T_K \dashrightarrow Y,
+\end{equation}
+each regular at every constant point $t \in T(k)$, such that the images $\psi(T(k))$ cover $Y(K)$. Moreover, for each family $(T, \psi)$, the reduced Zariski closure $Z \subset Y$ of the image of $\psi$ is geometrically integral, $\psi(T(k))$ is Zariski dense in $Z$, and the union of these finitely many $Z$ equals the Zariski closure of $Y(K)$.
+\end{proposition}
+
+\begin{proof}
+Fix a coordinate chart of $\mathbb{P}^l_K$ and normalize each $y \in Y(K)$ in that chart so that its distinguished coordinate is $1$. Let $D_y$ be the effective common pole divisor on $S$ whose coefficient along each prime divisor $V$ is the maximum pole order of the remaining coordinates of $y$ at $V$, where $D_y \cdot P^{m-1} = h_P(y)$. Choose an integer $\beta$ with $h_P(y) \le \beta$ for all $y \in Y(K)$.
+
+First we construct a nonzero global section of $\mathcal{O}_S(\beta P)$ whose divisor contains $D_y$. By projective Noether normalization we pick a finite linear projection $\varpi : S \to \mathbb{P}^m_k$ with $\varpi^* \mathcal{O}_{\mathbb{P}^m}(1) \simeq \mathcal{O}_S(P)$. By the projection formula $\varpi_* D_y$ is an effective divisor on $\mathbb{P}^m_k$ of degree
+\[
+\deg(\varpi_* D_y) = D_y \cdot P^{m-1} \le \beta.
+\]
+Its pullback $\varpi^*(\varpi_* D_y)$ contains $D_y$, since the coefficient of each prime divisor $V$ is multiplied on pushforward by its positive residue degree and on pullback by its positive ramification index with possible further nonnegative contributions. If we pull back an equation of $\varpi_* D_y$ (using the unit when $D_y = 0$ and multiplying by a nonzero form of degree $\beta - \deg(\varpi_* D_y)$ if needed), we produce the required section of $\mathcal{O}_S(\beta P)$.
+
+By normality of $S$, multiplying the normalized coordinates of $y$ by this common denominator yields global sections of $\mathcal{O}_S(\beta P)$. After we fix a rational trivialization of $\mathcal{O}_S(\beta P)$, we form a finite-dimensional $k$-vector space $\mathcal{V} \subset K$ such that every $y \in Y(K)$ in this chart is represented by a tuple in $\mathcal{V}^{l+1}$ with nonzero distinguished coordinate. Next we impose the homogeneous defining equations of $Y$ on $\mathcal{V}^{l+1}$ and we obtain polynomial conditions over $k$. Indeed, for each equation of degree $e$, its $K$-coefficients times the $\binom{\dim \mathcal{V} + e - 1}{e}$ degree-$e$ monomials in a $k$-basis of $\mathcal{V}$ span a finite-dimensional $k$-subspace of $K$. Expanding in a basis of that subspace cuts out an algebraic subset of $\mathcal{V}^{l+1}$ over $k$.
+
+Across all $l + 1$ charts we repeat this construction and we stratify the reduced parameter spaces into finitely many nonempty smooth integral locally closed $k$-subvarieties $T$, where we let $\psi : T_K \dashrightarrow Y$ be the universal coordinate map. Wherever the coordinates are not all zero (and in particular at every point of $T(k)$), $\psi$ is a morphism.
+
+For each family $(T, \psi)$ let $Z \subset Y$ be the reduced Zariski closure of the image of $\psi$. Over any extension of $k$ the set $T(k)$ stays Zariski dense in $T$, since we can expand the finitely many coefficients of any vanishing polynomial in a $k$-basis of their span. Hence $\psi(T(k))$ is Zariski dense in $Z$. Since $T$ is geometrically integral and $\operatorname{char} k = 0$, dominance implies that $Z$ is geometrically integral. Thus the union of these finitely many $Z$ equals the Zariski closure of $Y(K)$, and every irreducible component of that closure appears among them.
+\end{proof}
+
+\section{Birational constancy and descent}
+
+In this section we prove that every dominating constant family forces its general-type target to be birationally constant over $K$ itself.
+
+\begin{proposition}\label{prop:8.1}
+Let $T$ be a smooth integral quasi-projective $k$-variety, let $Z$ be a geometrically integral projective $K$-variety of geometric general type, and let $\psi : T_K \dashrightarrow Z$ be a dominant $K$-rational map. Then there exist a smooth projective $k$-variety $W$ of general type and a birational $K$-map $\theta : Z \dashrightarrow W_K$.
+\end{proposition}
+
+By taking a projective closure of $T$ and resolving singularities outside its smooth open locus~\cite{EH}, we form a smooth projective compactification $\overline{T}$ that contains $T$ as an open subvariety. Write $b = \dim Z$. If $b = 0$, $Z$ is a $K$-rational point and Proposition~\ref{prop:8.1} is immediate, so assume that $b > 0$.
+
+\subsection{Obtaining a constant model geometrically}
+
+First we reduce to the rigidity theorem of Guerra and Pirola~\cite[Theorem~2.1]{GP}. Over $\mathbb{C}$ their theorem takes a fixed projective variety of general type of dimension $b$, a smooth base, a smooth projective family of targets of general type of dimension $b$, and a family of rational maps that are dominant on every fibre. From these data we obtain a birational trivialization of the target family that is compatible with the maps.
+
+Let $Z' \to Z$ be a smooth projective resolution over $K$. Inside $\overline{T}$ we cut down to a smooth projective $k$-subvariety $T_0 \subset \overline{T}$ of dimension $b$ such that
+\[
+(T_0)_K \dashrightarrow Z' \qquad \text{is dominant and generically finite.}
+\]
+If $\dim \overline{T} > b$, we intersect $\overline{T}$ successively with general hyperplanes over $k$. Over $\bar{K}$ the locus where $\overline{T}_{\bar{K}} \dashrightarrow Z'_{\bar{K}}$ has full rank $b$ is nonempty and open. Through a point of full rank, if we pick a complementary tangent plane then the incidence of transverse hyperplanes projects smoothly to the dual projective space and yields a nonempty open set. Inside that open set we intersect with the Bertini open locus of smooth connected (hence integral, since $b \ge 1$) linear sections and we pick a $k$-rational hyperplane tuple. Once we resolve the map and pull back pluricanonical forms via the ramification divisor, we deduce that $T_0$ is of general type.
+
+Over a nonempty smooth integral open subscheme $S^\circ \subset S$ we spread $Z'$ and $(T_0)_K \dashrightarrow Z'$ to a smooth projective family
+\[
+\Phi : T_0 \times_k S^\circ \dashrightarrow \mathcal{Z}' \longrightarrow S^\circ.
+\]
+After we shrink $S^\circ$, every fibre of $\mathcal{Z}' \to S^\circ$ is smooth projective and geometrically integral. Using the base image of the full-relative-rank locus, we also arrange that $\Phi$ is defined on a dense open subset of every fibre and is dominant there. To make every target fibre of general type without invoking invariance of plurigenera in families, we pick a pluricanonical system on the generic fibre whose image has dimension $b$. Then we extend its finitely many sections across $S^\circ$ and we shrink further until a nonempty locus of full rank survives in every fibre.
+
+To apply~\cite[Theorem~2.1]{GP} uniformly for any $k$, we descend this finite diagram (including $S^\circ$, smoothness, geometric integrality, pluricanonical sections, and rank conditions) to a countable algebraically closed subfield $k_1 \subset k$ that contains $k_0$, and we fix an embedding $k_1 \hookrightarrow \mathbb{C}$. For the descended base we write $S_1$. Its base change $(S_1)_{\mathbb{C}}$ is integral and all hypotheses of~\cite[Theorem~2.1]{GP} hold over $(S_1)_{\mathbb{C}}$. The generic target over $\mathbb{C}(S_1)$ is therefore birational to the constant extension of a general fibre. Since $S_1(k_1)$ is Zariski dense in $(S_1)_{\mathbb{C}}$, we pick this fibre over a point of $S_1(k_1)$ and we write $W_1/k_1$ for it.
+
+Next we specialize into $\bar{K}$. Although $\mathbb{C}(S_1)$ need not embed in $\bar{K}$, the two inverse rational maps over $\mathbb{C}(S_1)$ connect varieties that are defined over $k_1(S_1)$ and involve finitely many coefficients from $\mathbb{C}(S_1)$. On affine charts we clear denominators, invert a nonzero coefficient in each denominator and in the composite identities, and spread the maps and their inverse relations to a finitely generated $k_1(S_1)$-algebra $R$. If we evaluate at a closed point of $\operatorname{Spec} R$, we obtain inverse birational maps over a finite extension $L_1 / k_1(S_1)$ that we embed over $k_1(S_1)$ into $\bar{K}$. Once we set $W = (W_1)_k$ and undo the resolution $Z' \to Z$, we construct a birational map
+\begin{equation}\label{eq:geom-birat}
+\theta : Z_{\bar{K}} \dashrightarrow W_{\bar{K}}.
+\end{equation}
+
+\subsection{Descending the given map}
+
+For any two fixed smooth projective $k$-varieties with target of general type, there are only finitely many dominant rational maps between them over $\bar{K}$. Over $\mathbb{C}$ we have Kobayashi--Ochiai's theorem~\cite[Theorem~1]{KO}, and over an arbitrary algebraically closed field of characteristic zero we have Bartsch--Javanpeykar~\cite[Theorem~5.4]{BJ} with trivial boundaries. In the latter statement a rational map from a smooth source to a proper target is defined in codimension one and is therefore a near-map. Alternatively we may descend a countable family of distinct maps to a countable subfield and embed it into $\mathbb{C}$.
+
+Every such dominant rational map is defined over $k$, since its graph has finite orbit under $\operatorname{Aut}(\bar{K}/k)$. In fixed projective embeddings each graded piece of the homogeneous ideal of the graph therefore has finite orbit as a Grassmannian point. Any ratio of Pl\"ucker coordinates with finite orbit under $\operatorname{Aut}(\bar{K}/k)$ lies in $k$, since a transcendental element moves to infinitely many values once we extend a transcendence basis. Thus we descend the graph to $k$, and via a fixed smooth resolution birationally we deduce the same descent for any normal projective $k$-variety of general type as target.
+
+On the full compactified parameter variety $\overline{T}$ we apply this descent to the composite $\theta \circ \psi_{\bar{K}} : \overline{T}_{\bar{K}} \dashrightarrow W_{\bar{K}}$. Since $\theta \circ \psi_{\bar{K}}$ is defined over $k$, every $\gamma \in \operatorname{Gal}(\bar{K}/K)$ fixes it and gives
+\begin{equation}\label{eq:galois}
+(\theta^\gamma \circ \theta^{-1}) \circ (\theta \circ \psi_{\bar{K}}) = \theta \circ \psi_{\bar{K}}.
+\end{equation}
+Since $\psi$ is defined over $K$ and is dominant, from \eqref{eq:galois} we deduce that $\theta^\gamma = \theta$ for all $\gamma \in \operatorname{Gal}(\bar{K}/K)$. By Galois descent on the graph and inverse graph we descend $\theta$ to a birational $K$-map $Z \dashrightarrow W_K$, by which we remove any twist of the constant model and prove Proposition~\ref{prop:8.1}.
+
+\section{Constant normalizations}
+
+If $Z_{\bar{K}}$ contains no rational curves, we upgrade birational constancy to a constant model of the normalization itself.
+
+\begin{proposition}\label{prop:9.1}
+Let $Z$ be a geometrically integral projective $K$-variety such that $Z_{\bar{K}}$ contains no rational curves, and suppose $Z$ is birational over $K$ to $W_K$ for a smooth projective $k$-variety $W$. Then the normalization $Z^\nu$ of $Z$ is $K$-isomorphic to $(W_0)_K$ for a normal projective $k$-variety $W_0$ birational to $W$.
+\end{proposition}
+
+\begin{proof}
+Write $\nu : Z^\nu \to Z$ for the normalization of $Z$. Since $\nu$ is finite, $Z^\nu_{\bar{K}}$ also contains no rational curves. By assumption we have a birational $K$-map $W_K \dashrightarrow Z^\nu$. Since $W$ is smooth and $Z^\nu_{\bar{K}}$ is proper with no rational curves, Javanpeykar and Kamenova~\cite[Lemmas~3.2 and~3.5]{JK} show that this dominant rational map extends over $\bar{K}$ to a morphism, which descends by uniqueness to $K$:
+\begin{equation}\label{eq:norm-morph}
+f : W_K \longrightarrow Z^\nu.
+\end{equation}
+The absence of rational curves is essential here, since a birational model can vary with the base in general.
+
+Over a nonempty smooth connected open subscheme $S^\circ \subset S$ we spread \eqref{eq:norm-morph}. Since $Z^\nu$ is normal and $\operatorname{char} k = 0$, the generic fibre is geometrically normal and geometrically integral. The spread-out family is projective (hence proper) and is flat after we shrink $S^\circ$. By openness of geometric normality and geometric integrality for flat, proper, finitely presented morphisms~\cite[Th\'eor\`eme~12.2.4(iv), (viii)]{EGAIV3}, we shrink $S^\circ$ until every target fibre is a geometrically integral normal projective variety. After we spread the inverse birational isomorphisms on dense opens and shrink further until those opens stay dense on every fibre, every fibre morphism is proper and birational. On the target family over $S^\circ$ we fix a relatively very ample line bundle $\mathcal{H}$ and we pull it back to $W \times_k S^\circ$. Choosing a point $s \in S^\circ(k)$, we write $W_0$ for its target fibre and $f_0 : W \to W_0$ for its fibre morphism.
+
+On $W_{\bar{K}}$ the two pullbacks $f_{\bar{K}}^*(\mathcal{H}_{\bar{K}})$ and $(f_0)_{\bar{K}}^*(\mathcal{H}_s)$ are numerically equivalent, in the sense that for every integral curve $\Gamma \subset W_{\bar{K}}$ we have
+\[
+\deg\bigl(f_{\bar{K}}^*(\mathcal{H}_{\bar{K}})|_\Gamma\bigr)
+= \deg\bigl((f_0)_{\bar{K}}^*(\mathcal{H}_s)|_\Gamma\bigr).
+\]
+After we extend to $\bar{K}$, the geometric generic point and $s$ lie on the connected base $S^\circ_{\bar{K}}$, whence restriction to $\Gamma \times S^\circ_{\bar{K}}$ has constant degree by flatness. By ampleness on the two targets, a curve in $W_{\bar{K}}$ is contracted by $f_{\bar{K}}$ if and only if it is contracted by $(f_0)_{\bar{K}}$.
+
+We claim that this identifies $Z^\nu$ with $(W_0)_K$. By Stein factorization every fibre of a proper birational morphism to a normal variety is connected. On any fibre of $f_{\bar{K}}$ the image under $(f_0)_{\bar{K}}$ is a single point. Otherwise some irreducible component of that fibre would have positive-dimensional image under $(f_0)_{\bar{K}}$, and by taking projective linear sections we would produce a curve that is contracted by $f_{\bar{K}}$ with positive-dimensional image under $(f_0)_{\bar{K}}$, which is a contradiction. Connectedness sends all components of the fibre to the same point, and the symmetric argument holds with $f_{\bar{K}}$ and $(f_0)_{\bar{K}}$ swapped.
+
+Thus the reduced image of the product morphism
+\begin{equation}\label{eq:graph-comp}
+(f, (f_0)_K) : W_K \longrightarrow Z^\nu \times_K (W_0)_K
+\end{equation}
+has proper projections to $Z^\nu$ and $(W_0)_K$ whose closed geometric fibres over $\bar{K}$ are singletons. By upper semicontinuity of fibre dimension both projections are quasi-finite and hence finite. Both projections are also birational, since composing with $W_K \to \operatorname{im}(f, (f_0)_K)$ recovers the birational morphisms $f$ and $(f_0)_K$. Since a finite birational morphism onto a normal variety is an isomorphism, both projections are isomorphisms. Hence $Z^\nu \simeq (W_0)_K$, where $W_0$ is a normal projective $k$-variety that is birational to $W$.
+\end{proof}
+
+\section{Proof of Theorem A}
+
+On $Y$ we apply Lemmas~\ref{lem:6.1} and~\ref{lem:6.2} and Proposition~\ref{prop:7.1}. Thus we produce finitely many smooth integral quasi-projective $k$-varieties $T$ and rational maps $\psi : T_K \dashrightarrow Y$ as in \eqref{eq:param-map}. For each family $(T, \psi)$ let $Z \subset Y$ be the reduced closure of its image. If $\dim Z > 0$, by Section~3 $Z_{\bar{K}}$ is of general type and contains no rational curves. By Propositions~\ref{prop:8.1} and~\ref{prop:9.1} its normalization satisfies $Z^\nu \simeq (W_0)_K$ for a normal projective $k$-variety $W_0$. If $\dim Z = 0$ we set $W_0 = \operatorname{Spec} k$. By composing with the normalization $\nu : Z^\nu \to Z$ we form a finite birational $K$-morphism $\rho : (W_0)_K \to Z$.
+
+The dominant rational map $\psi : T_K \dashrightarrow Z$ lifts to a dominant rational map $\overline{T}_K \dashrightarrow Z^\nu \simeq (W_0)_K$ on a smooth projective compactification $\overline{T}$ that contains $T$ as an open subvariety. By the fixed-target descent argument of Section~8.2 for normal targets of general type, this lifted rational map is defined over $k$ (and trivially so when $\dim Z = 0$). Since $\overline{T}$ is smooth, $\overline{T} \dashrightarrow W_0$ is dominant, and $W_0$ contains no rational curves, by~\cite[Lemmas~3.2 and~3.5]{JK} we extend it to a $k$-morphism $\widetilde{\psi} : \overline{T} \to W_0$. On the entire domain of $\psi$ we have
+\[
+\rho \circ \widetilde{\psi}_K = \psi : T_K \dashrightarrow Z \subset Y,
+\]
+since both sides agree on a dense open subset and $Y$ is separated. Every point in $\psi(T(k))$ therefore lies in $\rho(W_0(k))$, including points in the nonnormal locus of $Z$, while conversely every point of $\rho(W_0(k))$ lies in $Y(K)$.
+
+Suppose now that two families $(T, \psi)$ and $(T', \psi')$ share the same closed image $Z$. Their identifications of $Z^\nu$ with constant models $(W_0)_K$ and $(W'_0)_K$ differ by a $K$-isomorphism
+\[
+\alpha : (W_0)_K \xrightarrow{\;\sim\;} (W'_0)_K.
+\]
+After we pass to smooth projective resolutions, we form a dominant rational map over $K$ between fixed smooth projective $k$-varieties of general type that descends to $k$ by Section~8.2. Its graph on $W_0 \times_k W'_0$ is the closure of the graph on dense opens, whence we descend $\alpha$ to $k$ as well and both identifications produce the exact same subset $\rho(W_0(k)) \subset Z(K)$. Once we discard duplicate closed images $Z$, we prove \eqref{eq:const-pieces}, where every irreducible component of the closure of $Y(K)$ appears among the $Z_j$ by Proposition~\ref{prop:7.1}. If $Y(K)$ is Zariski dense in $Y$, one $Z_j$ equals $Y$ itself while the remaining finitely many proper closed subvarieties $Z_i$ cannot be dense. Thus we complete the proof of Theorem~\ref{thm:A}.
+
+\section{Discussion}
+
+In Theorems~\ref{thm:A} and~\ref{thm:B} we have proved the strong geometric Bombieri--Lang conjecture and explicit curve-base height bounds for very general complete intersections that satisfy $\epsilon = D - N - n - 1 - c \ge 0$. Several open questions remain right where the methods that we use stop.
+
+In our hypothesis
+\[
+\epsilon = D - N - n - 1 - c \ge 0,
+\]
+we require the defining coefficients to have transcendence degree near $M$ over $\overline{\mathbb{Q}}$. If the coefficients lie in $\overline{\mathbb{Q}}(t)$, we have $c \ge M - 1 \ge D - 1$ and $\epsilon \ge 0$ fails in every degree, since $\epsilon \ge 0$ forces $r \ge N + n + 1$. If we could drop this transcendence restriction, we would reach the full testing ground of Xie~\cite[\S8]{X}:
+
+\begin{openquestion}
+Does the strong geometric Bombieri--Lang conclusion of Theorem~\ref{thm:A} hold for every non-isotrivial smooth hypersurface $X \subset \mathbb{P}^N_K$ of sufficiently large degree $d$ whose defining equations are Zariski general (rather than very general over $\overline{\mathbb{Q}}$)?
+\end{openquestion}
+
+For fixed very general complete intersections over $\mathbb{C}$, Bastianelli and Pacienza~\cite{BP} (extending Voisin~\cite{V} and Pacienza~\cite{P} for hypersurfaces) characterize algebraic hyperbolicity down to $D \ge N + n - 1$ for large $n$ and $d \ge 2N - 2$ for hypersurfaces. To push the moving-equation method that we use across the two degrees below $D = N + n + 1$, we would need positivity beyond \eqref{eq:contraction}:
+
+\begin{openquestion}
+Does Theorem~\ref{thm:A} extend to very general moving complete intersections with $D = N + n - 1$ or $D = N + n$ (in particular, hypersurfaces with $d = 2N - 2$ or $d = 2N - 1$), where $\epsilon < 0$?
+\end{openquestion}
+
+At the boundary degree $\epsilon = 0$ we prove $h_C(x) \le (d_* + 2)B$ by our Pl\"ucker-line argument, whereas any point that has a coordinate ratio transcendental over $k_0(a)$ would already raise the absolute differential rank by one. Whether the factor $d_* + 2$ is an artifact of the binary restriction that we take is open:
+
+\begin{openquestion}
+Does the tighter bound $h_C(x) \le B$ hold for every point $x \in X(k(C))$ at the boundary degree $\epsilon = 0$?
+\end{openquestion}
+
+Finally, Xie and Yuan~\cite[Conjecture~1.1]{XY} state the geometric Bombieri--Lang conjecture whenever $k$ is algebraically closed in $K$ (for instance $k = \mathbb{Q}$ and $K = \mathbb{Q}(t)$) rather than algebraically closed. Although from Theorem~\ref{thm:B} we obtain a uniform height bound after we extend scalars to $\bar{k}$, descending the constant normalizations across $\operatorname{Gal}(\bar{k}/k)$ is still open:
+
+\begin{openquestion}
+Can we descend the constant-normalization conclusion of Theorem~\ref{thm:A} from $\bar{k}$ to an arbitrary characteristic-zero constant field $k$ algebraically closed in $K$?
+\end{openquestion}
+
+\FloatBarrier
+
+\section*{Acknowledgments}
+This work was done overwhelmingly by AI models, steered by the author, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini. The author stands behind every result and claim in this paper and assumes full responsibility for its correctness.
+
+\begin{thebibliography}{EGA~IV$_3$}
+
+\bibitem[BJ]{BJ}
+F.~Bartsch and A.~Javanpeykar, \emph{Kobayashi--Ochiai's finiteness theorem for orbifold pairs of general type}, J. Inst. Math. Jussieu \textbf{23} (2024), 2713--2732.
+
+\bibitem[BP]{BP}
+F.~Bastianelli and G.~Pacienza, \emph{Subvarieties of complete intersections of large degree}, arXiv:2602.13083v1 (2026).
+
+\bibitem[Bui]{Buium1992}
+A.~Buium, \emph{Intersections in jet spaces and a conjecture of S.~Lang}, Ann. of Math. (2) \textbf{136} (1992), 557--567.
+
+\bibitem[C]{C}
+H.~Clemens, \emph{Curves in generic hypersurfaces}, Ann. Sci. \'Ecole Norm. Sup. (4) \textbf{19} (1986), 629--636.
+
+\bibitem[E]{E}
+L.~Ein, \emph{Subvarieties of generic complete intersections}, Invent. Math. \textbf{94} (1988), 163--169.
+
+\bibitem[EH]{EH}
+S.~Encinas and H.~Hauser, \emph{Strong resolution of singularities in characteristic zero}, Comment. Math. Helv. \textbf{77} (2002), 821--845.
+
+\bibitem[Gra]{Grauert1965}
+H.~Grauert, \emph{Mordells Vermutung \"uber rationale Punkte auf algebraischen Kurven und Funktionenk\"orper}, Publ. Math. Inst. Hautes \'Etudes Sci. \textbf{25} (1965), 131--149.
+
+\bibitem[EGA~IV$_3$]{EGAIV3}
+A.~Grothendieck (with J.~Dieudonn\'e), \emph{\'El\'ements de g\'eom\'etrie alg\'ebrique. IV. \'Etude locale des sch\'emas et des morphismes de sch\'emas, Troisi\`eme partie}, Publ. Math. Inst. Hautes \'Etudes Sci. \textbf{28} (1966), 5--255.
+
+\bibitem[GP]{GP}
+L.~Guerra and G.~P.~Pirola, \emph{On the finiteness theorem for rational maps on a variety of general type}, Collect. Math. \textbf{60} (2009), 261--276 (arXiv:0807.2980v2).
+
+\bibitem[HS]{HS2000}
+M.~Hindry and J.~H.~Silverman, \emph{Diophantine Geometry: An Introduction}, Graduate Texts in Mathematics, vol.~201, Springer-Verlag, New York, 2000.
+
+\bibitem[JK]{JK}
+A.~Javanpeykar and L.~Kamenova, \emph{Demailly's notion of algebraic hyperbolicity: geometricity, boundedness, moduli of maps}, Math. Z. \textbf{296} (2020), 1645--1672.
+
+\bibitem[KO]{KO}
+S.~Kobayashi and T.~Ochiai, \emph{Meromorphic mappings onto compact complex spaces of general type}, Invent. Math. \textbf{31} (1975), 7--16.
+
+\bibitem[Lan74]{Lang1974}
+S.~Lang, \emph{Higher dimensional Diophantine problems}, Bull. Amer. Math. Soc. \textbf{80} (1974), 779--787.
+
+\bibitem[Lan86]{Lang1986}
+S.~Lang, \emph{Hyperbolic and Diophantine analysis}, Bull. Amer. Math. Soc. (N.S.) \textbf{14} (1986), 159--205.
+
+\bibitem[Man]{Manin1963}
+Yu.~I.~Manin, \emph{Rational points on algebraic curves over function fields}, Izv. Akad. Nauk SSSR Ser. Mat. \textbf{27} (1963), 1395--1440.
+
+\bibitem[MD]{MD1984}
+M.~Martin-Deschamps, \emph{Propri\'et\'es de descente des vari\'et\'es \`a fibr\'e cotangent ample}, Ann. Inst. Fourier (Grenoble) \textbf{34} (1984), no.~3, 39--64.
+
+\bibitem[Nog]{Noguchi1981}
+J.~Noguchi, \emph{A higher dimensional analogue of Mordell's conjecture over function fields}, Math. Ann. \textbf{258} (1981), 207--212.
+
+\bibitem[P]{P}
+G.~Pacienza, \emph{Rational curves on general projective hypersurfaces}, J. Algebraic Geom. \textbf{12} (2003), 245--267.
+
+\bibitem[Poo]{Poonen2017}
+B.~Poonen, \emph{Rational Points on Varieties}, Graduate Studies in Mathematics, vol.~186, American Mathematical Society, Providence, RI, 2017.
+
+\bibitem[Ray]{Raynaud1983}
+M.~Raynaud, \emph{Around the Mordell conjecture for function fields and a conjecture of Serge Lang}, in \emph{Algebraic Geometry (Tokyo/Kyoto, 1982)}, Lecture Notes in Math., vol.~1016, Springer, Berlin, 1983, pp.~1--19.
+
+\bibitem[V]{V}
+C.~Voisin, \emph{On a conjecture of Clemens on rational curves on hypersurfaces}, J. Differential Geom. \textbf{44} (1996), 200--213; correction, \emph{ibid.} \textbf{49} (1998), 601--611.
+
+\bibitem[Voj]{Vojta1987}
+P.~Vojta, \emph{Diophantine Approximations and Value Distribution Theory}, Lecture Notes in Mathematics, vol.~1239, Springer-Verlag, Berlin, 1987.
+
+\bibitem[X]{X}
+J.~Xie, \emph{Recent progress on the geometric Bombieri--Lang conjecture}, arXiv:2607.02165v1 (2026).
+
+\bibitem[XY]{XY}
+J.~Xie and X.~Yuan, \emph{Partial heights, entire curves, and the geometric Bombieri--Lang conjecture}, arXiv:2305.14789v2 (2023).
+
+\end{thebibliography}
+
+\end{document}
