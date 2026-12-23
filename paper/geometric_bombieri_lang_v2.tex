@@ -21,7 +21,7 @@
 \renewcommand{\@setabstracta}{%
   \begin{center}
   \vspace{0.25\baselineskip}
-  \footnotesize First version: December 16, 2026. This version: December 16, 2026.
+  \footnotesize \href{https://doi.org/10.5281/zenodo.25306095}{December 16, 2026}\textsuperscript{\normalfont 1} \textperiodcentered{} \href{https://mathpreprints.org/AIDZY.FKQDM}{mathpreprints.org/AIDZY.FKQDM}
   \end{center}
   \vspace{0.2\baselineskip}
   \orig@setabstracta
@@ -51,14 +51,24 @@
 \subjclass[2020]{Primary 14G05; Secondary 11G35, 14J70, 14M10}
 \keywords{Geometric Bombieri--Lang conjecture, complete intersections, height inequalities, function fields, universal incidence variety}
 
+\usepackage{xurl}
+\dimen\footins=9.2in
 \begin{document}
 
 \begin{abstract}
-Over a function field of characteristic zero, the geometric Bombieri--Lang conjecture is open for moving hypersurfaces of dimension at least two. We prove the strong geometric Bombieri--Lang conjecture for smooth complete intersections of dimension $n$ in projective $N$-space whose degrees sum to at least $N+n+1$ and whose coefficients are very general over the algebraic numbers, including all very general moving hypersurfaces of degree at least $2N$. Over any finitely generated extension of an algebraically closed field of characteristic zero, every rational point on the variety, on any closed subvariety, or on any finite cover comes from constant models normalizing finitely many birationally constant subvarieties. Losing $c$ independent parameters over the algebraic numbers is allowed if the degree sum increases by $c$. Over a curve, we prove an explicit height bound for every rational point with no exceptional locus, including at the boundary degree. Elementary steps of the proofs are verified in Lean~4.\footnotemark[1]
+Over a function field of characteristic zero, the geometric Bombieri--Lang conjecture is open for moving hypersurfaces of dimension at least two. We prove the strong geometric Bombieri--Lang conjecture for smooth complete intersections of dimension $n$ in projective $N$-space whose degrees sum to at least $N+n+1$ and whose coefficients are very general over the algebraic numbers, including all very general moving hypersurfaces of degree at least $2N$. Over any finitely generated extension of an algebraically closed field of characteristic zero, every rational point on the variety, on any closed subvariety, or on any finite cover comes from constant models normalizing finitely many birationally constant subvarieties. Losing $c$ independent parameters over the algebraic numbers is allowed if the degree sum increases by $c$. Over a curve, we prove an explicit height bound for every rational point with no exceptional locus, including at the boundary degree.\footnotemark[2]
 \end{abstract}
 
 \maketitle
-\footnotetext[1]{Theorems~A and~B themselves are not formalized. Selected algebraic steps of their proofs in Sections~1\mbox{--}5 are verified in Lean~4, with no assumption beyond their stated hypotheses: the boundary height argument once the list of sections is given (the bound for the binary form, Gauss's lemma, the root bound and the height of a point on a line through it), the evaluation kernel of Lemma~2.1, and the degree and genus counts. Checked with \texttt{lake comparator} using \texttt{nanoda}~0.4.32. Lean source: \url{https://github.com/david44hello/paper_geometric-bombieri-lang-complete-intersections/tree/v1.10/lean}}\setcounter{footnote}{1}
+{\renewcommand{\footnotesize}{\fontsize{6.4}{7.3}\selectfont}
+\footnotetext[1]{\raggedright Public chronology (UTC; \href{https://github.com/david44hello/paper_geometric-bombieri-lang-complete-intersections/tree/main/timestamps}{timestamp proofs} on GitHub):
+\leftmargini=2\labelsep\begin{itemize}\raggedright
+\item \textbf{2026-12-16, 20:34 UTC} --- v1.10: \href{https://doi.org/10.5281/zenodo.25306095}{doi:10.5281/zenodo.25306095} (latest \href{https://doi.org/10.5281/zenodo.25306094}{25306094}) $\cdot$ \href{https://github.com/david44hello/paper_geometric-bombieri-lang-complete-intersections/tree/v1.10}{GitHub v1.10} $\cdot$ \href{https://hexagonmath.org/2612.03057}{Hexagon 2612.03057}
+\item \textbf{2026-12-23, 10:15 UTC} --- v2: \href{https://doi.org/10.5281/zenodo.25560763}{doi:10.5281/zenodo.25560763} $\cdot$ \href{https://github.com/david44hello/paper_geometric-bombieri-lang-complete-intersections/tree/v2}{GitHub v2}
+\end{itemize}}
+\footnotetext[2]{\raggedright Lean~4 source: \url{https://github.com/david44hello/paper_geometric-bombieri-lang-complete-intersections/tree/v1.10/lean} (checked with \texttt{lake comparator} using \texttt{nanoda}~0.4.32). 14 of 21 checked statements are proved unconditionally (the hypersurface degree threshold and monomial counts of~Section~1, the dimension, twist-coefficient, tangency, and evaluation-kernel algebra of~Section~2 and~Lemma~2.1, the exponent arithmetic of~Proposition~3.1, the height scaling, tuple-operation, Pl\"ucker, basis-representation, and binary-form evaluation identities of~Sections~4--5, and the Gauss-lemma and polynomial root-height bounds of~Section~5 over a field with admissible absolute values (with no archimedean absolute values for the Gauss and root-height bounds)), and 7 (the genus lower bound of~Section~3, the strict-range height bound of~Section~4, and the binary-form restriction, line-point, proportional-list, joined boundary-point, and height-chain estimates of~Section~5 (with no archimedean absolute values for the restriction, line-point, and joined boundary-point estimates)) are proved from four unformalized intermediate geometric inputs of this paper---the genus inequality~(12), the nonnegative-degree line-bundle bounds~(14)--(16), bounded proportional and skew recovery lists, and existence of a defining equation with nonzero restriction to the recovered line, passed as theorem inputs (not formalized in Lean, and not custom Lean axioms). Theorems~A and~B themselves, the function-field height normalization for $k(C)$, the incidence-variety geometry and adjunction of~Section~2, the differential-form and line-bundle bounds of~Sections~3--5, and~Sections~6--10 are not formalized as stated.}
+}
+\setcounter{footnote}{2}
 
 \section{Introduction}
 
@@ -559,7 +569,7 @@ Can we descend the constant-normalization conclusion of Theorem~\ref{thm:A} from
 \FloatBarrier
 
 \section*{Acknowledgments}
-This work was done overwhelmingly by AI models, steered by the author, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini. The author stands behind every result and claim in this paper and assumes full responsibility for its correctness.
+This work was done overwhelmingly by AI models, under author's supervision and steer, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini. The author assumes full responsibility for the correctness of this manuscript.
 
 \begin{thebibliography}{EGA~IV$_3$}
 
