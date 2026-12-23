@@ -9,7 +9,7 @@ Only 32-byte SHA-256 hashes left the author's workstation to obtain these proofs
 - **Proof Package Generated:** `2026-12-23 10:16:08 UTC`
 - **Manifest (`SHA256SUMS.txt`) SHA-256:** `f283b2c37fdaae35c0696623e3fcf63be08b0cf69a20911549455c641401b73f`
 - **RFC 3161 Trusted Timestamp (Instant UTC):** **VERIFIED — 2026-12-23 10:16:07 UTC** (signed by DigiCert, serial `0xAC9479925F867FE9287AB7390E815A7D`; verified locally with OpenSSL against system CA root bundle)
-- **OpenTimestamps (Bitcoin Blockchain):** **Pending Bitcoin confirmation — submitted 2026-12-23 10:16 UTC** (4 public Bitcoin calendar(s) committed; Bitcoin block inclusion typically completes in 1–2 hours; not yet Bitcoin-confirmed)
+- **OpenTimestamps (Bitcoin Blockchain):** **Confirmed in Bitcoin block #981302 at 2026-12-23 10:39:51 UTC** (block hash `000000000000000000016e8eae0e17984b11c82a15344daaf7af98ab6ba54f5f`; cryptographically verified merkle root)
 
 ## Certified Files & Exact SHA-256 Fingerprints
 | File | Size (bytes) | SHA-256 |
@@ -21,8 +21,8 @@ Only 32-byte SHA-256 hashes left the author's workstation to obtain these proofs
 ## Cryptographic Proof Files in This Folder
 - **RFC 3161 (`.tsr`):** `SHA256SUMS.txt.tsr` certifies `SHA256SUMS.txt` (SHA-256 `f283b2c37fdaae35c0696623e3fcf63be08b0cf69a20911549455c641401b73f`) at **`2026-12-23 10:16:07 UTC`** via DigiCert (`http://timestamp.digicert.com`), status: **VERIFIED**.
 - **RFC 3161 (`.tsr`):** `geometric_bombieri_lang_v2_frozen.pdf.tsr` certifies `geometric_bombieri_lang_v2_frozen.pdf` (SHA-256 `fdbabfaec98092a016519b48e884d32bf1ee523f4451ba0dcc2f4831cee2ede5`) at **`2026-12-23 10:16:07 UTC`** via DigiCert (`http://timestamp.digicert.com`), status: **VERIFIED**.
-- **OpenTimestamps (`.ots`):** `SHA256SUMS.txt.ots` certifies `SHA256SUMS.txt` (SHA-256 `f283b2c37fdaae35c0696623e3fcf63be08b0cf69a20911549455c641401b73f`) — **Pending Bitcoin confirmation — submitted 2026-12-23 10:16 UTC** (calendars: `https://alice.btc.calendar.opentimestamps.org`, `https://bob.btc.calendar.opentimestamps.org`, `https://btc.calendar.catallaxy.com`, `https://finney.calendar.eternitywall.com`).
-- **OpenTimestamps (`.ots`):** `geometric_bombieri_lang_v2_frozen.pdf.ots` certifies `geometric_bombieri_lang_v2_frozen.pdf` (SHA-256 `fdbabfaec98092a016519b48e884d32bf1ee523f4451ba0dcc2f4831cee2ede5`) — **Pending Bitcoin confirmation — submitted 2026-12-23 10:16 UTC** (calendars: `https://alice.btc.calendar.opentimestamps.org`, `https://bob.btc.calendar.opentimestamps.org`, `https://btc.calendar.catallaxy.com`, `https://finney.calendar.eternitywall.com`).
+- **OpenTimestamps (`.ots`):** `SHA256SUMS.txt.ots` certifies `SHA256SUMS.txt` (SHA-256 `f283b2c37fdaae35c0696623e3fcf63be08b0cf69a20911549455c641401b73f`) — **Confirmed in Bitcoin block #981302 at `2026-12-23 10:39:51 UTC`** (block `000000000000000000016e8eae0e17984b11c82a15344daaf7af98ab6ba54f5f`).
+- **OpenTimestamps (`.ots`):** `geometric_bombieri_lang_v2_frozen.pdf.ots` certifies `geometric_bombieri_lang_v2_frozen.pdf` (SHA-256 `fdbabfaec98092a016519b48e884d32bf1ee523f4451ba0dcc2f4831cee2ede5`) — **Confirmed in Bitcoin block #981302 at `2026-12-23 10:39:51 UTC`** (block `000000000000000000016e8eae0e17984b11c82a15344daaf7af98ab6ba54f5f`).
 
 ## Public Links & Third-Party Web Archives
 - **Zenodo:** https://doi.org/10.5281/zenodo.25560763
